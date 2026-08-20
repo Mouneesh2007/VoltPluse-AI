@@ -1,0 +1,6 @@
+1.cd voltpulse
+dir
+
+2.python -m pip install -r requirements.txt
+
+3.python app.py
