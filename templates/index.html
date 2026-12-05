@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoltPulse — Battery vitals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --indigo: #4f5ee3;
+    --indigo-dark: #3c49c9;
+    --ink: #1b1e2b;
+    --dim: #767c93;
+    --line: #e7e8f0;
+    --card: #ffffff;
+    --field: #f2f3f8;
+    --good: #2fae6e;
+    --good-bg: #e6f6ee;
+    --warn: #d98a1f;
+    --warn-bg: #fdf0db;
+    --bad: #d2493f;
+    --bad-bg: #fbe7e5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Inter", -apple-system, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: radial-gradient(1200px 500px at 12% -10%, #eef0fb, transparent),
+                radial-gradient(1000px 500px at 110% 10%, #fdeeea, transparent),
+                #f3f4f8;
+    padding: 48px 24px 80px;
+  }
+  .page { max-width: 980px; margin: 0 auto; }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .mark {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--indigo), var(--indigo-dark));
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 20px;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    font-size: 21px;
+    margin: 0;
+    font-weight: 700;
+  }
+  .brand h1 .accent { color: var(--indigo); }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--dim);
+  }
+  header .tag {
+    font-size: 13.5px;
+    color: var(--dim);
+    text-align: right;
+    max-width: 280px;
+    line-height: 1.5;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: 0 1px 2px rgba(20,20,43,0.03);
+    height: 100%;
+}
+
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--indigo);
+    margin: 0 0 8px;
+  }
+  .card-lead {
+    font-size: 13.5px;
+    color: var(--dim);
+    margin: 0 0 22px;
+    line-height: 1.5;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 18px;
+  }
+  .field label {
+    display: block;
+    font-size: 13.5px;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .field label .unit { color: var(--dim); font-weight: 400; }
+  .field input {
+    width: 100%;
+    background: var(--field);
+    border: 1px solid transparent;
+    border-radius: 9px;
+    padding: 11px 12px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 14.5px;
+    color: var(--ink);
+  }
+  .field input:focus {
+    outline: none;
+    border-color: var(--indigo);
+    background: white;
+  }
+
+  .submit-row { grid-column: 1 / -1; margin-top: 6px; }
+  button {
+    width: 100%;
+    appearance: none;
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    font-family: "Inter", sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    color: white;
+    background: linear-gradient(135deg, var(--indigo), var(--indigo-dark));
+    cursor: pointer;
+    box-shadow: 0 10px 24px -10px rgba(79,94,227,0.55);
+  }
+  button:hover { filter: brightness(1.05); }
+  button:disabled { opacity: 0.6; cursor: default; }
+
+  /* Vitals panel */
+  .vitals-body { text-align: center; }
+  .battery-icon { margin: 4px auto 18px; display: block; }
+  .soh-value {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 44px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .soh-label {
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--dim);
+    margin-top: 2px;
+  }
+  .status-pill {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 22px 0 18px;
+  }
+  .stat {
+    background: var(--field);
+    padding: 14px 16px;
+    text-align: left;
+  }
+  .stat .k {
+    font-size: 11.5px;
+    letter-spacing: 0.03em;
+    color: var(--dim);
+    margin-bottom: 4px;
+  }
+  .stat .v {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 21px;
+    font-weight: 600;
+  }
+  .stat .v.risk { font-family: "Inter", sans-serif; }
+  .stat .unit {
+    font-size: 11.5px;
+    color: var(--dim);
+    font-weight: 400;
+    margin-top: 2px;
+  }
+
+  .recommend {
+    text-align: left;
+    display: flex;
+    gap: 10px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+  }
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    margin-top: 6px;
+    flex-shrink: 0;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--dim);
+    font-size: 12.5px;
+    line-height: 1.6;
+    margin-top: 40px;
+    max-width: 60ch;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  @media (max-width: 820px) {
+    .grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    header { flex-direction: column; }
+    header .tag { text-align: left; max-width: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="brand">
+      <div class="mark">⚡</div>
+      <div>
+        <h1>Volt<span class="accent">Pulse</span></h1>
+        <p>Battery vitals for every ride — car, bike, scooter</p>
+      </div>
+    </div>
+    <p class="tag">Enter a live pack reading and get an instant vitals check.</p>
+  </header>
+
+  
+<div class="grid">
+  <!-- LEFT: form -->
+  <div class="card">
+    <p class="eyebrow">PACK READING</p>
+    <p class="card-lead">
+      Enter all eight battery measurements to get a health prediction.
+    </p>
+
+    <form id="predictForm" class="form-grid">
+
+      <div class="field">
+        <label for="cycle">Cycle count</label>
+        <input type="number" step="1" name="cycle" id="cycle" required>
+      </div>
+
+      <div class="field">
+        <label for="voltage">Voltage <span class="unit">V</span></label>
+        <input type="number" step="0.001" name="voltage" id="voltage" required>
+      </div>
+
+      <div class="field">
+        <label for="current">Current <span class="unit">A</span></label>
+        <input type="number" step="0.001" name="current" id="current" required>
+      </div>
+
+      <div class="field">
+        <label for="temperature">Temperature <span class="unit">°C</span></label>
+        <input type="number" step="0.01" name="temperature" id="temperature" required>
+      </div>
+
+      <div class="field">
+        <label for="capacity">Capacity <span class="unit">Ah</span></label>
+        <input type="number" step="0.0001" name="capacity" id="capacity" required>
+      </div>
+
+      <div class="field">
+        <label for="charge_time">Charge time <span class="unit">min</span></label>
+        <input type="number" step="0.01" name="charge_time" id="charge_time" required>
+      </div>
+
+      <div class="field">
+        <label for="discharge_time">Usage Time <span class="unit">min</span></label>
+        <input type="number" step="0.01" name="discharge_time" id="discharge_time" required>
+      </div>
+
+      <div class="field">
+        <label for="internal_resistance">Internal resistance <span class="unit">Ω</span></label>
+        <input type="number" step="0.0001" name="internal_resistance" id="internal_resistance" required>
+      </div>
+
+      <div class="submit-row">
+        <button type="submit" id="submitBtn">Read cell health</button>
+      </div>
+
+    </form>
+  </div>
+
+
+    <!-- RIGHT: vitals -->
+    <div class="card">
+      <p class="eyebrow">VITALS</p>
+      <div class="vitals-body">
+        <svg class="battery-icon" width="140" height="80" viewBox="0 0 140 80">
+          <rect x="4" y="6" width="118" height="68" rx="14" fill="none" stroke="#1b1e2b" stroke-width="4"/>
+          <rect x="124" y="30" width="10" height="20" rx="3" fill="#1b1e2b"/>
+          <rect id="fillRect" x="14" y="16" width="98" height="48" rx="8" fill="#2fae6e"/>
+          <polyline id="pulseLine" points="14,40 34,40 44,22 54,58 64,40 112,40"
+                    fill="none" stroke="#1b1e2b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+
+        <div class="soh-value" id="sohValue">--</div>
+        <div class="soh-label">% STATE OF HEALTH</div>
+
+        <span class="status-pill" id="statusPill">Status</span>
+
+        <div class="stat-row">
+          <div class="stat">
+            <div class="k">REMAINING LIFE</div>
+            <div class="v" id="rulValue">--</div>
+            <div class="unit">cycles</div>
+          </div>
+          <div class="stat">
+            <div class="k">FAILURE RISK</div>
+            <div class="v risk" id="riskValue">--</div>
+          </div>
+        </div>
+
+        <div class="recommend">
+          <span class="dot" id="recDot"></span>
+          <span id="recText">Enter battery measurements to view the prediction.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <footer>
+    VoltPulse estimates come from a model trained on simulated pack data — treat this as a maintenance signal, not a certified diagnosis.
+  </footer>
+</div>
+
+<script>
+  const COLORS = {
+    Healthy:   { fill: '#2fae6e', pill: 'var(--good-bg)', pillText: '#1d7a4c', dot: '#2fae6e' },
+    Degrading: { fill: '#d98a1f', pill: 'var(--warn-bg)', pillText: '#a5650f', dot: '#d98a1f' },
+    Critical:  { fill: '#d2493f', pill: 'var(--bad-bg)',  pillText: '#a8342c', dot: '#d2493f' },
+  };
+
+  function applyResult(result) {
+    document.getElementById('sohValue').textContent = result.soh;
+    document.getElementById('rulValue').textContent = result.rul;
+    document.getElementById('riskValue').textContent = result.risk;
+    document.getElementById('recText').textContent = result.recommendation;
+
+    const theme = COLORS[result.status] || COLORS.Healthy;
+    document.getElementById('fillRect').setAttribute('fill', theme.fill);
+    document.getElementById('recDot').style.background = theme.dot;
+
+    const pill = document.getElementById('statusPill');
+    pill.textContent = `${result.status === 'Degrading' ? 'Moderate' : result.status} — SOH ${result.soh}%`;
+    pill.style.background = theme.pill;
+    pill.style.color = theme.pillText;
+
+    // scale fill rect width with SOH (14 to 112 range matches icon geometry)
+    const minX = 14, maxW = 98;
+    const w = Math.max(10, Math.min(maxW, (result.soh / 100) * maxW));
+    document.getElementById('fillRect').setAttribute('width', w);
+  }
+
+  // Render initial state colors (server gave us numbers, now color it)
+  // Render initial state
+const initialResult = {{ result | tojson }};
+
+if (initialResult !== null) {
+    applyResult(initialResult);
+}
+
+  const form = document.getElementById('predictForm');
+  const btn = document.getElementById('submitBtn');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    btn.disabled = true;
+    btn.textContent = 'Reading…';
+
+    const data = Object.fromEntries(new FormData(form).entries());
+    try {
+      const res = await fetch('/api/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      const result = await res.json();
+      applyResult(result);
+    } catch (err) {
+      alert('Prediction failed — check the server is running.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Read cell health';
+    }
+  });
+</script>
+</body>
+</html>
