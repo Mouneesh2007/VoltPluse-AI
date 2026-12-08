@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoltPulse – Smart EV Battery Health Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <!-- Navigation Header -->
+  <header class="navbar-wrapper">
+    <nav class="navbar container" aria-label="Primary navigation">
+      <a href="#dashboard" class="brand">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <rect x="2" y="8" width="27" height="20" rx="5" stroke="#65733B" stroke-width="2.5" fill="#E9EEDC" />
+            <rect x="30" y="14" width="4" height="8" rx="1.5" fill="#65733B" />
+            <path d="M8 18h4.5l2.2-5 3.2 10 2.3-5H24" stroke="#414C27" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">VoltPulse</span>
+          <span class="brand-subtitle">Smart EV Battery Health Predictor</span>
+        </span>
+      </a>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        id="navToggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="navLinks"
+      >
+        <i class="fa-solid fa-bars"></i>
+      </button>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#dashboard" class="nav-link active">Dashboard</a></li>
+        <li><a href="#battery-analysis" class="nav-link">Battery Analysis</a></li>
+        <li><a href="#model-performance" class="nav-link">Model Metrics</a></li>
+        <li><a href="#about" class="nav-link">About</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section id="dashboard" class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="hero-badge">
+            <i class="fa-solid fa-microchip"></i>
+            <span>Machine Learning Diagnostics Platform</span>
+          </div>
+          <h1>Intelligent Battery Health Monitoring</h1>
+          <p class="hero-lead">
+            Predict battery health, estimate remaining lifespan, and understand battery performance using Machine Learning.
+          </p>
+          <p class="hero-info">
+            VoltPulse evaluates eight electrical, thermal, and cycling parameters in real time through three trained Random Forest models to estimate State of Health (SOH), Remaining Useful Life (RUL), Failure Risk, and actionable maintenance guidance — directly from your manual inputs with zero external dataset files required.
+          </p>
+          <div class="hero-actions">
+            <a href="#battery-analysis" class="btn btn-primary">
+              <i class="fa-solid fa-bolt"></i>
+              <span>Analyze Battery</span>
+            </a>
+            <a href="#model-performance" class="btn btn-outline">
+              <i class="fa-solid fa-chart-line"></i>
+              <span>View Model Metrics</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-visual-card" aria-hidden="true">
+          <div class="ev-schematic">
+            <div class="schematic-header">
+              <span class="status-dot"></span>
+              <span>EV Battery Telemetry Architecture</span>
+            </div>
+            <svg viewBox="0 0 360 220" width="100%" height="auto" role="img" aria-label="EV Battery System Schematic">
+              <defs>
+                <linearGradient id="oliveGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#E9EEDC" />
+                  <stop offset="100%" stop-color="#F8F9F5" />
+                </linearGradient>
+              </defs>
+              <rect x="16" y="20" width="328" height="180" rx="16" fill="url(#oliveGrad)" stroke="#CBD4B2" stroke-width="1.5" />
+              <!-- Battery Pack Modules -->
+              <rect x="38" y="48" width="60" height="82" rx="8" fill="#FFFFFF" stroke="#65733B" stroke-width="2" />
+              <rect x="46" y="58" width="44" height="16" rx="3" fill="#87965A" opacity="0.85" />
+              <rect x="46" y="80" width="44" height="16" rx="3" fill="#65733B" opacity="0.9" />
+              <rect x="46" y="102" width="44" height="16" rx="3" fill="#414C27" />
+
+              <rect x="112" y="48" width="60" height="82" rx="8" fill="#FFFFFF" stroke="#65733B" stroke-width="2" />
+              <rect x="120" y="58" width="44" height="16" rx="3" fill="#87965A" opacity="0.85" />
+              <rect x="120" y="80" width="44" height="16" rx="3" fill="#65733B" opacity="0.9" />
+              <rect x="120" y="102" width="44" height="16" rx="3" fill="#414C27" />
+
+              <!-- ML Inference Core -->
+              <rect x="204" y="48" width="118" height="82" rx="12" fill="#FFFFFF" stroke="#414C27" stroke-width="2" />
+              <text x="263" y="76" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#414C27">RF ENSEMBLE</text>
+              <text x="263" y="95" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#65733B">SOH Regressor</text>
+              <text x="263" y="110" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#65733B">RUL &amp; Risk Models</text>
+
+              <!-- Signal Lines -->
+              <path d="M172 89 H204" stroke="#65733B" stroke-width="2.5" stroke-dasharray="4 3" />
+              <circle cx="188" cy="89" r="4" fill="#65733B" />
+
+              <!-- Bottom KPI Strip -->
+              <rect x="38" y="146" width="88" height="36" rx="8" fill="#FFFFFF" stroke="#E5E8DD" />
+              <text x="82" y="162" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#777D70">SOH ESTIMATE</text>
+              <text x="82" y="175" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#414C27">%</text>
+
+              <rect x="136" y="146" width="88" height="36" rx="8" fill="#FFFFFF" stroke="#E5E8DD" />
+              <text x="180" y="162" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#777D70">REMAINING LIFE</text>
+              <text x="180" y="175" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#414C27">Cycles</text>
+
+              <rect x="234" y="146" width="88" height="36" rx="8" fill="#FFFFFF" stroke="#E5E8DD" />
+              <text x="278" y="162" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#777D70">FAILURE RISK</text>
+              <text x="278" y="175" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#414C27">Low / Med / High</text>
+            </svg>
+            <div class="schematic-footer">
+              <span><i class="fa-solid fa-shield-halved"></i> 8 Validated Parameters</span>
+              <span><i class="fa-solid fa-layer-group"></i> 3 Trained RF Models</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Model Unavailable Warning (shown only if models are missing/corrupt) -->
+    {% if not model_ready %}
+    <section class="container setup-banner-section">
+      <div class="alert-banner alert-danger" role="alert">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <div>
+          <strong>ML Models Unavailable:</strong> {{ setup_message }}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- Battery Input Section -->
+    <section id="battery-analysis" class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Live Manual Telemetry Input</span>
+            <h2>Battery Operating Parameters</h2>
+            <p>Enter live readings from your battery or BMS across all eight parameters below for real-time Machine Learning prediction.</p>
+          </div>
+          <span class="live-mode-badge">
+            <span class="status-dot"></span>
+            <span>Live Inference Mode (No Pre-Loaded Data)</span>
+          </span>
+        </div>
+
+        <div class="card form-card">
+          <div id="formErrorBanner" class="alert-banner alert-danger hidden" role="alert"></div>
+
+          <form id="predictionForm" novalidate>
+            <div class="form-grid">
+              <!-- 1. Cycle Count -->
+              <div class="form-group">
+                <label for="cycle_count" class="form-label">
+                  <span class="label-title"><i class="fa-solid fa-rotate"></i> Cycle Count</span>
+                  <span class="unit-pill">Cycles</span>
+                </label>
+                <input
+                  type="number"
+                  id="cycle_count"
+                  name="cycle_count"
+                  class="form-control"
+                  placeholder="Enter whole cycles (0–100,000)"
+                  step="1"
+                  min="0"
+                  max="100000"
+                  required
+                />
+                <small class="field-desc">Total number of completed battery charge/discharge cycles (whole integer, 0–100,000).</small>
+                <span class="field-error" id="error-cycle_count"></span>
+              </div>
+
+              <!-- 2. Voltage -->
+              <div class="form-group">
+                <label for="voltage" class="form-label">
+                  <span class="label-title"><i class="fa-solid fa-bolt"></i> Voltage</span>
+                  <span class="unit-pill">V</span>
+                </label>
+                <input
+                  type="number"
+                  id="voltage"
+                  name="voltage"
+                  class="form-control"
+                  placeholder="Enter operating voltage (V)"
+                  step="any"
+                  min="0.1"
+                  max="1000"
+                  required
+                />
+                <small class="field-desc">Operating voltage of the battery cell or pack (0.1–1,000 V).</small>
+                <span class="field-error" id="error-voltage"></span>
+              </div>
+
+              <!-- 3. Current -->
+              <div class="form-group">
+                <label for="current" class="form-label">
+                  <span class="label-title"><i class="fa-solid fa-wave-square"></i> Current</span>
+                  <span class="unit-pill">A</span>
+                </label>
+                <input
+                  type="number"
+                  id="current"
+                  name="current"
+                  class="form-control"
+                  placeholder="Enter current (A)"
+                  step="any"
+                  min="0.01"
+                  max="1000"
+                  required
+                />
+                <small class="field-desc">Electrical current flowing through the battery (0.01–1,000 A).</small>
+                <span class="field-error" id="error-current"></span>
+              </div>
+
+              <!-- 4. Temperature -->
+              <div class="form-group">
+                <label for="temperature" class="form-label">
+                  <span class="label-title"><i class="fa-solid fa-temperature-half"></i> Temperature</span>
+                  <span class="unit-pill">°C</span>
+                </label>
+                <input
+                  type="number"
+                  id="temperature"
+                  name="temperature"
+                  class="form-control"
+                  placeholder="Enter temperature (°C)"
+                  step="any"
+                  min="-30"
+                  max="100"
+                  required
+                />
+                <small class="field-desc">Current battery operating temperature (-30 to 100 °C).</small>
+                <span class="field-error" id="error-temperature"></span>
+              </div>
+
+              <!-- 5. Capacity -->
+              <div class="form-group">
+                <label for="capacity" class="form-label">
+                  <span class="label-title"><i class="fa-solid fa-battery-three-quarters"></i> Capacity</span>
+                  <span class="unit-pill">Ah</span>
+                </label>
+                <input
+                  type="number"
+                  id="capacity"
+                  name="capacity"
+                  class="form-control"
+                  placeholder="Enter measured capacity (Ah)"
+                  step="any"
+                  min="0.01"
+                  max="10000"
+                  required
+                />
+                <small class="field-desc">Measured battery capacity in Ampere-hours (0.01–10,000 Ah).</small>
+                <span class="field-error" id="error-capacity"></span>
+              </div>
+
+              <!-- 6. Charge Time -->
+              <div class="form-group">
+                <label for="charge_time" class="form-label">
+                  <span class="label-title"><i class="fa-solid fa-plug-circle-bolt"></i> Charge Time</span>
+                  <span class="unit-pill">Minutes</span>
+                </label>
+                <input
+                  type="number"
+                  id="charge_time"
+                  name="charge_time"
+                  class="form-control"
+                  placeholder="Enter charge duration (min)"
+                  step="any"
+                  min="0.1"
+                  max="1440"
+                  required
+                />
+                <small class="field-desc">Time taken to charge the battery (0.1–1,440 minutes).</small>
+                <span class="field-error" id="error-charge_time"></span>
+              </div>
+
+              <!-- 7. Usage Time (mapped internally to discharge_time) -->
+              <div class="form-group">
+                <label for="usage_time" class="form-label">
+                  <span class="label-title">
+                    <i class="fa-solid fa-clock"></i> Usage Time (min)
+                    <span
+                      class="tooltip-trigger"
+                      tabindex="0"
+                      aria-label="Usage time explanation"
+                    >
+                      <i class="fa-solid fa-circle-info"></i>
+                      <span class="tooltip-box" role="tooltip">
+                        Usage time refers to the duration the battery powers an electrical load. It does not mean the time after unplugging the charger.
+                      </span>
+                    </span>
+                  </span>
+                  <span class="unit-pill">Minutes</span>
+                </label>
+                <input
+                  type="number"
+                  id="usage_time"
+                  name="usage_time"
+                  class="form-control"
+                  placeholder="Enter load usage duration (min)"
+                  step="any"
+                  min="0"
+                  max="1440"
+                  required
+                />
+                <small class="field-desc">Duration for which the battery supplies power to an EV or electrical load (0–1,440 minutes).</small>
+                <span class="field-error" id="error-usage_time"></span>
+              </div>
+
+              <!-- 8. Internal Resistance -->
+              <div class="form-group">
+                <label for="internal_resistance" class="form-label">
+                  <span class="label-title"><i class="fa-solid fa-gauge-high"></i> Internal Resistance</span>
+                  <span class="unit-pill">Ω</span>
+                </label>
+                <input
+                  type="number"
+                  id="internal_resistance"
+                  name="internal_resistance"
+                  class="form-control"
+                  placeholder="Enter internal resistance (Ω)"
+                  step="any"
+                  min="0.000001"
+                  max="100"
+                  required
+                />
+                <small class="field-desc">Electrical resistance inside the battery (0.000001–100 Ω).</small>
+                <span class="field-error" id="error-internal_resistance"></span>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="predictBtn" class="btn btn-primary btn-lg">
+                <span class="btn-label"><i class="fa-solid fa-wand-magic-sparkles"></i> Predict Battery Health</span>
+                <span class="btn-spinner hidden" aria-hidden="true">
+                  <i class="fa-solid fa-circle-notch fa-spin"></i> Calculating Predictions...
+                </span>
+              </button>
+              <button type="button" id="resetBtn" class="btn btn-secondary btn-lg">
+                <i class="fa-solid fa-arrow-rotate-left"></i>
+                <span>Reset Form</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Prediction Results Dashboard (Populated strictly from /api/predict) -->
+    <section id="resultsSection" class="section-block results-section hidden" aria-live="polite">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">ML Inference Output</span>
+            <h2>Battery Health Assessment Dashboard</h2>
+            <p>Predictions generated dynamically by the trained Random Forest models for your submitted parameters.</p>
+          </div>
+          <span class="model-meta-pill" id="modelMetaPill"></span>
+        </div>
+
+        <div id="outOfRangeNotice" class="alert-banner alert-warning hidden" role="status">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span id="outOfRangeText"></span>
+        </div>
+
+        <!-- 4 Main Result Cards -->
+        <div class="results-grid">
+          <!-- Card 1: State of Health -->
+          <article class="card result-card">
+            <div class="result-card-top">
+              <span class="result-label">Battery State of Health</span>
+              <span class="card-icon"><i class="fa-solid fa-heart-pulse"></i></span>
+            </div>
+            <div class="soh-ring-wrapper">
+              <svg class="soh-ring" viewBox="0 0 120 120" width="116" height="116">
+                <circle class="soh-ring-track" cx="60" cy="60" r="50" />
+                <circle class="soh-ring-progress" id="sohRingProgress" cx="60" cy="60" r="50" />
+              </svg>
+              <div class="soh-ring-center">
+                <span class="soh-value" id="resSoh">--%</span>
+                <span class="soh-sub" id="resSohBadge">--</span>
+              </div>
+            </div>
+            <p class="result-note">Estimated capacity retention relative to fresh baseline.</p>
+          </article>
+
+          <!-- Card 2: Remaining Useful Life -->
+          <article class="card result-card">
+            <div class="result-card-top">
+              <span class="result-label">Remaining Useful Life</span>
+              <span class="card-icon"><i class="fa-solid fa-arrows-spin"></i></span>
+            </div>
+            <div class="metric-hero">
+              <span class="metric-number" id="resRul">--</span>
+              <span class="metric-unit">Estimated Cycles Remaining</span>
+            </div>
+            <p class="result-note" id="resRulNote">--</p>
+          </article>
+
+          <!-- Card 3: Failure Risk -->
+          <article class="card result-card">
+            <div class="result-card-top">
+              <span class="result-label">Failure Risk</span>
+              <span class="card-icon"><i class="fa-solid fa-shield-halved"></i></span>
+            </div>
+            <div class="risk-display">
+              <span class="risk-pill" id="resRiskBadge">--</span>
+              <span class="confidence-text" id="resRiskConfidence"></span>
+            </div>
+            <p class="result-note" id="resRiskExplanation">--</p>
+            <small class="disclaimer-note" id="resRiskDisclaimer"></small>
+          </article>
+
+          <!-- Card 4: Battery Condition -->
+          <article class="card result-card">
+            <div class="result-card-top">
+              <span class="result-label">Battery Condition</span>
+              <span class="card-icon"><i class="fa-solid fa-battery-half"></i></span>
+            </div>
+            <div class="condition-display">
+              <span class="condition-title" id="resCondition">--</span>
+              <div class="condition-bar-track" aria-hidden="true">
+                <div class="condition-bar-fill" id="conditionBarFill"></div>
+              </div>
+              <div class="condition-scale">
+                <span>Critical (&lt;60%)</span>
+                <span>Poor</span>
+                <span>Moderate</span>
+                <span>Good (90%+)</span>
+              </div>
+            </div>
+            <p class="result-note" id="resConditionDesc">--</p>
+            <small class="disclaimer-note" id="resConditionDisclaimer"></small>
+          </article>
+        </div>
+
+        <!-- Visualizations Row -->
+        <div class="charts-grid">
+          <article class="card chart-card">
+            <div class="chart-header">
+              <h3>Battery SOH Gauge</h3>
+              <span class="chart-subtitle">Circular health indicator &amp; condition threshold</span>
+            </div>
+            <div class="chart-canvas-wrap gauge-wrap">
+              <canvas id="sohGaugeChart"></canvas>
+            </div>
+            <p class="chart-footnote">
+              Displays an individual battery assessment for the entered parameters rather than a real-time historical degradation log.
+            </p>
+          </article>
+
+          <article class="card chart-card">
+            <div class="chart-header">
+              <h3>Submitted Operating Parameters</h3>
+              <span class="chart-subtitle">Normalized position within configured operating limits (actual units shown per bar)</span>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="paramsChart"></canvas>
+            </div>
+            <p class="chart-footnote">
+              Parameters have distinct physical units (V, A, °C, Ah, min, Ω) and are plotted against their individual validation bounds rather than direct cross-unit comparison.
+            </p>
+          </article>
+        </div>
+
+        <!-- Intelligent Maintenance Recommendations -->
+        <article class="card recommendations-card">
+          <div class="chart-header">
+            <h3><i class="fa-solid fa-screwdriver-wrench"></i> Intelligent Battery Maintenance Recommendations</h3>
+            <span class="chart-subtitle">Prioritized advisory actions derived from ML predictions and operating inputs</span>
+          </div>
+          <div id="recommendationsList" class="recommendations-list"></div>
+        </article>
+
+        <!-- Live Session Assessment Log (populated solely from user's live predictions) -->
+        <article class="card live-log-card">
+          <div class="live-log-header">
+            <div>
+              <h3><i class="fa-solid fa-list-check"></i> Live Session Assessment Log</h3>
+              <span class="chart-subtitle">Records only the live battery readings you submit during this session</span>
+            </div>
+            <button type="button" id="clearLogBtn" class="btn-chip">
+              <i class="fa-solid fa-trash-can"></i> Clear Log
+            </button>
+          </div>
+          <div class="metric-table-wrap">
+            <table class="metric-table" id="liveLogTable">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Cycles</th>
+                  <th>Voltage</th>
+                  <th>Temp</th>
+                  <th>Capacity</th>
+                  <th>Resistance</th>
+                  <th>Predicted SOH</th>
+                  <th>Predicted RUL</th>
+                  <th>Risk</th>
+                  <th>Condition</th>
+                </tr>
+              </thead>
+              <tbody id="liveLogBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Model Performance Section -->
+    <section id="model-performance" class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Scientific Validation</span>
+            <h2>Model Evaluation Metrics</h2>
+            <p>
+              Actual performance metrics recorded during training on held-out battery groups (GroupShuffleSplit by unit ID, zero external dataset files).
+            </p>
+          </div>
+        </div>
+
+        {% if model_ready and metrics %}
+        <div class="metrics-grid">
+          <article class="card metric-summary-card">
+            <div class="metric-card-header">
+              <h3>SOH Regressor</h3>
+              <span class="algo-tag">{{ metrics.soh_model.algorithm }}</span>
+            </div>
+            <div class="metric-table-wrap">
+              <table class="metric-table">
+                <thead>
+                  <tr>
+                    <th>Metric</th>
+                    <th>Train Set</th>
+                    <th>Test Set</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>MAE (%)</td>
+                    <td>{{ metrics.soh_model.train.mae }}</td>
+                    <td><strong>{{ metrics.soh_model.test.mae }}</strong></td>
+                  </tr>
+                  <tr>
+                    <td>RMSE (%)</td>
+                    <td>{{ metrics.soh_model.train.rmse }}</td>
+                    <td><strong>{{ metrics.soh_model.test.rmse }}</strong></td>
+                  </tr>
+                  <tr>
+                    <td>R² Score</td>
+                    <td>{{ metrics.soh_model.train.r2 }}</td>
+                    <td><strong>{{ metrics.soh_model.test.r2 }}</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="metric-footnote">5-Fold GroupKFold R²: {{ metrics.soh_model.cv_group_5fold_r2_mean }} ± {{ metrics.soh_model.cv_group_5fold_r2_std }} (vs. Ridge Test R²: {{ metrics.soh_model.baseline_ridge_test.r2 }})</p>
+          </article>
+
+          <article class="card metric-summary-card">
+            <div class="metric-card-header">
+              <h3>RUL Regressor</h3>
+              <span class="algo-tag">{{ metrics.rul_model.algorithm }}</span>
+            </div>
+            <div class="metric-table-wrap">
+              <table class="metric-table">
+                <thead>
+                  <tr>
+                    <th>Metric</th>
+                    <th>Train Set</th>
+                    <th>Test Set</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>MAE (Cycles)</td>
+                    <td>{{ metrics.rul_model.train.mae }}</td>
+                    <td><strong>{{ metrics.rul_model.test.mae }}</strong></td>
+                  </tr>
+                  <tr>
+                    <td>RMSE (Cycles)</td>
+                    <td>{{ metrics.rul_model.train.rmse }}</td>
+                    <td><strong>{{ metrics.rul_model.test.rmse }}</strong></td>
+                  </tr>
+                  <tr>
+                    <td>R² Score</td>
+                    <td>{{ metrics.rul_model.train.r2 }}</td>
+                    <td><strong>{{ metrics.rul_model.test.r2 }}</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="metric-footnote">EOL Threshold: {{ metrics.rul_model.eol_threshold_soh }}% SOH | 5-Fold GroupKFold R²: {{ metrics.rul_model.cv_group_5fold_r2_mean }}</p>
+          </article>
+
+          <article class="card metric-summary-card">
+            <div class="metric-card-header">
+              <h3>Failure Risk Classifier</h3>
+              <span class="algo-tag">{{ metrics.risk_model.algorithm }}</span>
+            </div>
+            <div class="metric-table-wrap">
+              <table class="metric-table">
+                <thead>
+                  <tr>
+                    <th>Metric</th>
+                    <th>Train Set</th>
+                    <th>Test Set</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Accuracy</td>
+                    <td>{{ (metrics.risk_model.train.accuracy * 100) | round(2) }}%</td>
+                    <td><strong>{{ (metrics.risk_model.test.accuracy * 100) | round(2) }}%</strong></td>
+                  </tr>
+                  <tr>
+                    <td>Precision (W)</td>
+                    <td>{{ (metrics.risk_model.train.precision_weighted * 100) | round(2) }}%</td>
+                    <td><strong>{{ (metrics.risk_model.test.precision_weighted * 100) | round(2) }}%</strong></td>
+                  </tr>
+                  <tr>
+                    <td>Recall / F1 (W)</td>
+                    <td>{{ (metrics.risk_model.train.f1_weighted * 100) | round(2) }}%</td>
+                    <td><strong>{{ (metrics.risk_model.test.f1_weighted * 100) | round(2) }}%</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="metric-footnote">5-Fold GroupKFold Acc: {{ (metrics.risk_model.cv_group_5fold_accuracy_mean * 100) | round(2) }}% (vs. LogReg Test Acc: {{ (metrics.risk_model.baseline_logreg_test.accuracy * 100) | round(2) }}%)</p>
+          </article>
+        </div>
+
+        <div class="card performance-chart-card">
+          <div class="chart-header">
+            <h3>Model Test Performance Comparison</h3>
+            <span class="chart-subtitle">Held-out test set scores ({{ metrics.test_samples }} samples across {{ metrics.test_batteries }} unseen calibration units)</span>
+          </div>
+          <div class="chart-canvas-wrap perf-wrap">
+            <canvas id="modelMetricsChart"></canvas>
+          </div>
+        </div>
+        {% else %}
+        <div class="card empty-metrics-card">
+          <p>Evaluation metrics will appear here once models are trained using <code>python -m src.train</code>.</p>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="section-block about-section">
+      <div class="container">
+        <div class="card about-card">
+          <div class="about-grid">
+            <div>
+              <span class="section-eyebrow">Architecture &amp; Methodology</span>
+              <h2>About VoltPulse</h2>
+              <p>
+                VoltPulse is a B.Tech Artificial Intelligence and Data Science project built with Python, Flask, Scikit-learn, and Chart.js. It demonstrates end-to-end ML inference for Electric Vehicle battery diagnostics without requiring external dataset files at runtime.
+              </p>
+              <p>
+                <strong>Scientific Transparency:</strong> All predictions are generated by three trained Random Forest models calibrated in memory on electrochemical lithium-ion aging relationships (SEI capacity fade, internal resistance growth, thermal stress, and 70% SOH end-of-life tracking). Outputs are indicative ML estimates and are not a certified automotive safety diagnostic.
+              </p>
+            </div>
+            <div class="about-specs">
+              <div class="spec-item">
+                <i class="fa-solid fa-code-branch"></i>
+                <div>
+                  <strong>Three Dedicated ML Models</strong>
+                  <span>RandomForestRegressor (SOH), RandomForestRegressor (RUL), and RandomForestClassifier (Failure Risk).</span>
+                </div>
+              </div>
+              <div class="spec-item">
+                <i class="fa-solid fa-shield-check"></i>
+                <div>
+                  <strong>Leakage-Free Validation</strong>
+                  <span>Evaluated via GroupShuffleSplit &amp; GroupKFold by battery unit ID so cycle sequences never overlap train/test sets.</span>
+                </div>
+              </div>
+              <div class="spec-item">
+                <i class="fa-solid fa-sliders"></i>
+                <div>
+                  <strong>Feature Compatibility</strong>
+                  <span>Frontend <code>Usage Time (min)</code> maps seamlessly to the backend model feature <code>discharge_time</code>.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span><strong>VoltPulse</strong> – Smart EV Battery Health Predictor</span>
+    </div>
+  </footer>
+
+  <!-- Embed server-side metrics and validation rules safely as JSON -->
+  <script id="voltPulseData" type="application/json">
+    {{ {"validationSchema": validation_schema, "metrics": metrics, "modelReady": model_ready} | tojson }}
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
