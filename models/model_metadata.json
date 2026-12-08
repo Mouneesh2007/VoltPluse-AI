@@ -1,0 +1,72 @@
+{
+  "model_version": "1.0.0",
+  "training_date": "2026-12-07T16:04:25.036701+00:00",
+  "dataset_source": "In-memory electrochemical Li-ion degradation calibration (no external dataset files)",
+  "dataset_type": "in_memory_physics_calibrated",
+  "external_dataset_used": false,
+  "is_real_measured_data": false,
+  "feature_names": [
+    "cycle_count",
+    "voltage",
+    "current",
+    "temperature",
+    "capacity",
+    "charge_time",
+    "discharge_time",
+    "internal_resistance"
+  ],
+  "feature_order": [
+    "cycle_count",
+    "voltage",
+    "current",
+    "temperature",
+    "capacity",
+    "charge_time",
+    "discharge_time",
+    "internal_resistance"
+  ],
+  "frontend_field_mapping": {
+    "usage_time": "discharge_time"
+  },
+  "target_definitions": {
+    "soh": "State of Health percentage (0-100%, ratio of degraded capacity to baseline nominal capacity)",
+    "rul": "Remaining Useful Life in estimated cycles until SOH reaches EOL threshold (70.0%)",
+    "risk": "Failure risk category (Low Risk, Medium Risk, High Risk) from SOH, RUL, thermal stress, and resistance growth"
+  },
+  "training_configuration": {
+    "random_seed": 42,
+    "split_method": "GroupShuffleSplit by battery_id (80/20)",
+    "soh_regressor": {
+      "type": "RandomForestRegressor",
+      "n_estimators": 220,
+      "max_depth": 18,
+      "min_samples_split": 4,
+      "min_samples_leaf": 2
+    },
+    "rul_regressor": {
+      "type": "RandomForestRegressor",
+      "n_estimators": 220,
+      "max_depth": 18,
+      "min_samples_split": 4,
+      "min_samples_leaf": 2
+    },
+    "risk_classifier": {
+      "type": "RandomForestClassifier",
+      "n_estimators": 220,
+      "max_depth": 18,
+      "min_samples_split": 4,
+      "min_samples_leaf": 2,
+      "class_weight": "balanced_subsample"
+    }
+  },
+  "evaluation_summary": {
+    "soh_test_mae": 3.7333,
+    "soh_test_rmse": 5.3311,
+    "soh_test_r2": 0.92,
+    "rul_test_mae": 51.5512,
+    "rul_test_rmse": 88.9263,
+    "rul_test_r2": 0.8098,
+    "risk_test_accuracy": 0.9036,
+    "risk_test_f1_weighted": 0.903
+  }
+}
