@@ -1,0 +1,11 @@
+# VoltPulse - Smart EV Battery Health Predictor
+# Tested on Python 3.14+ (compatible with Python 3.10+)
+
+Flask>=3.0.0,<4.0.0
+pandas>=2.2.0,<4.0.0
+numpy>=1.26.0,<3.0.0
+scikit-learn>=1.5.0,<2.0.0
+joblib>=1.4.0,<2.0.0
+matplotlib>=3.8.0,<4.0.0
+seaborn>=0.13.0,<1.0.0
+pytest>=8.0.0,<10.0.0
